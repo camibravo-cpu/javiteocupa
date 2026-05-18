@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Clínico</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- HEADER -->
+<div class="bg-white shadow p-4 flex justify-between items-center">
+  <div>
+    <h1 class="text-2xl font-bold">Dashboard Clínico Sensorial</h1>
+    <p class="text-sm text-gray-500">Autoevaluación vs Informante</p>
+  </div>
+
+  <div class="flex gap-2 items-center">
+    <input id="patientId" placeholder="ID Paciente"
+      class="border px-3 py-2 rounded">
+
+    <button onclick="loadData()"
+      class="bg-blue-600 text-white px-4 py-2 rounded">
+      Buscar
+    </button>
+
+    <button onclick="exportPDF()"
+      class="bg-green-600 text-white px-4 py-2 rounded">
+      PDF
+    </button>
+  </div>
+</div>
+
+<!-- ALERTA -->
+<div id="alertBox" class="hidden m-4 p-3 rounded bg-red-100 text-red-700 font-bold"></div>
+
+<!-- PACIENTE + INFORMANTE -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+  <div class="bg-white p-4 rounded shadow">
+    <h2 class="font-bold mb-2">Paciente</h2>
+    <div id="patientInfo" class="text-sm text-gray-700"></div>
+  </div>
+
+  <div class="bg-white p-4 rounded shadow">
+    <h2 class="font-bold mb-2">Informante</h2>
+    <div id="informantInfo" class="text-sm text-gray-700"></div>
+  </div>
+</div>
+
+<!-- DIAGNÓSTICO -->
+<div class="p-6">
+  <div class="bg-white p-4 rounded shadow">
+    <h2 class="font-bold mb-2">Diagnóstico Terapeuta</h2>
+    <textarea id="diagnostico"
+      class="w-full border p-2 rounded h-24"
+      placeholder="Escribe aquí tu análisis clínico..."></textarea>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+  <div class="bg-white p-4 rounded shadow col-span-2">
+    <h2 class="font-bold mb-2">Perfil Sensorial</h2>
+    <canvas id="radarChart"></canvas>
+  </div>
+
+  <div class="bg-white p-4 rounded shadow">
+    <h2 class="font-bold mb-2">Resumen</h2>
+    <div id="summaryScores" class="space-y-2 text-sm"></div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="p-6">
+  <div class="bg-white p-4 rounded shadow overflow-x-auto">
+    <h2 class="font-bold mb-4">Detalle por Pregunta</h2>
+
+    <table class="w-full text-sm">
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="p-2">Q</th>
+          <th class="p-2">Auto</th>
+          <th class="p-2">Info</th>
+          <th class="p-2">Dif</th>
+          <th class="p-2">Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+
+let radarChart;
+
+// ALERTA
+function showAlert(msg){
+  const box = document.getElementById("alertBox");
+  box.classList.remove("hidden");
+  box.innerText = msg;
+}
+
+// CLASIFICACIÓN
+function clasificar(diff){
+  if(diff <= 9) return {text:"Sin diferencia", color:"bg-green-100 text-green-700"};
+  if(diff <= 14) return {text:"Probable", color:"bg-yellow-100 text-yellow-700"};
+  return {text:"Definitiva", color:"bg-red-100 text-red-700"};
+}
+
+// LOAD
+async function loadData(){
+
+  const id = document.getElementById("patientId").value;
+  document.getElementById("alertBox").classList.add("hidden");
+
+  const res = await fetch(
+    "https://script.google.com/macros/s/AKfycby9dV_E4lxsVLXx3IYb2ilHmdOYZqbO3UYTv0YDD8UkBZYX39JOiAVk0vp4wuWgYyXVPA/exec?id=" + id
+  );
+
+  const data = await res.json();
+
+  if(data.error){
+    showAlert("⚠️ " + data.error);
+    return;
+  }
+
+  // PACIENTE
+  document.getElementById("patientInfo").innerHTML = `
+    <b>Nombre:</b> ${data.patient.name}<br>
+    <b>Edad:</b> ${data.patient.age}<br>
+    <b>Sexo:</b> ${data.patient.sex}
+  `;
+
+  // INFORMANTE
+  document.getElementById("informantInfo").innerHTML = `
+    <b>Nombre:</b> ${data.informant.name}<br>
+    <b>Edad:</b> ${data.informant.age}<br>
+    <b>Sexo:</b> ${data.informant.sex}
+  `;
+
+  renderTable(data.questions);
+  renderSummary(data.summary);
+  renderRadar(data.radar);
+}
+
+// TABLE
+function renderTable(questions){
+
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  questions.forEach((q,i)=>{
+
+    const diff = Math.abs(q.auto - q.info);
+    const estado = clasificar(diff);
+
+    tbody.innerHTML += `
+      <tr class="border-b">
+        <td class="p-2">Q${i+1}</td>
+        <td class="p-2 text-center">${q.auto}</td>
+        <td class="p-2 text-center">${q.info}</td>
+        <td class="p-2 text-center font-bold">${diff}</td>
+        <td class="p-2 text-center">
+          <span class="px-2 py-1 rounded text-xs ${estado.color}">
+            ${estado.text}
+          </span>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+// SUMMARY
+function renderSummary(summary){
+
+  const container = document.getElementById("summaryScores");
+  container.innerHTML = "";
+
+  summary.forEach(s=>{
+    container.innerHTML += `
+      <div class="border p-2 rounded">
+        <div class="font-bold">${s.name}</div>
+        <div class="text-xs text-gray-500">
+          Auto: ${s.auto} | Info: ${s.info} | Dif: ${s.diff}
+        </div>
+      </div>
+    `;
+  });
+}
+
+// RADAR
+function renderRadar(radar){
+
+  const ctx = document.getElementById("radarChart");
+
+  if(radarChart) radarChart.destroy();
+
+  radarChart = new Chart(ctx, {
+    type: "radar",
+    data: {
+      labels: radar.labels,
+      datasets: [
+        { label: "Autoevaluación", data: radar.auto },
+        { label: "Informante", data: radar.info }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { r: { beginAtZero: true } }
+    }
+  });
+}
+
+// PDF (incluye diagnóstico)
+async function exportPDF(){
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF("p","pt","a4");
+
+  const diagnostico = document.getElementById("diagnostico").value || "";
+  const fecha = new Date().toLocaleDateString();
+
+  const patientText = document.getElementById("patientInfo").innerText;
+  const informantText = document.getElementById("informantInfo").innerText;
+  const interpretation = generateInterpretation();
+
+  // =========================
+  // PALETA CLÍNICA PREMIUM
+  // =========================
+  const text = [55, 55, 60];        // gris oscuro elegante
+  const soft = [130, 130, 140];     // gris secundario
+  const border = [225, 218, 235];   // pastel lavanda MUY suave
+
+  // =========================
+  // FONDO BLANCO (IMPORTANTE PARA LOOK CARO)
+  // =========================
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0,0,595,842,"F");
+
+  // =========================
+  // HEADER LIMPIO
+  // =========================
+  doc.setFontSize(14);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(...text);
+  doc.text("Informe Clínico Sensorial SPM-2", 40, 50);
+
+  doc.setFontSize(9);
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(...soft);
+  doc.text("Javiera Aedo · Terapeuta Ocupacional", 40, 68);
+  doc.text(fecha, 520, 68, { align: "right" });
+
+  let y = 95;
+
+  // =========================
+  // SECCIÓN DOBLE (PACIENTE / INFORMANTE)
+  // =========================
+  doc.setDrawColor(...border);
+  doc.roundedRect(40, y, 515, 70, 10, 10);
+
+  doc.setFontSize(10);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(...text);
+  doc.text("Paciente", 55, y + 18);
+  doc.text("Informante", 300, y + 18);
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(90);
+
+  const pLines = doc.splitTextToSize(patientText, 230);
+  const iLines = doc.splitTextToSize(informantText, 230);
+
+  doc.text(pLines, 55, y + 35);
+  doc.text(iLines, 300, y + 35);
+
+  y += 90;
+
+  // =========================
+  // DIAGNÓSTICO
+  // =========================
+  doc.setDrawColor(...border);
+  doc.roundedRect(40, y, 515, 60, 10, 10);
+
+  doc.setFont(undefined, "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...text);
+  doc.text("Diagnóstico de la Terapeuta", 55, y + 20);
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(9);
+
+  const dLines = doc.splitTextToSize(diagnostico || "Sin diagnóstico registrado", 480);
+  doc.text(dLines, 55, y + 38);
+
+  y += 80;
+
+  // =========================
+  // INTERPRETACIÓN
+  // =========================
+  doc.setDrawColor(...border);
+  doc.roundedRect(40, y, 515, 90, 10, 10);
+
+  doc.setFont(undefined, "bold");
+  doc.setFontSize(10);
+  doc.text("Interpretación Automática", 55, y + 20);
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(9);
+
+  const iLines2 = doc.splitTextToSize(interpretation, 480);
+  doc.text(iLines2, 55, y + 38);
+
+  // =========================
+  // NUEVA PÁGINA: GRÁFICO (ARREGLADO PRO)
+  // =========================
+  doc.addPage();
+
+  doc.setFillColor(255,255,255);
+  doc.rect(0,0,595,842,"F");
+
+  doc.setFontSize(12);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(...text);
+  doc.text("Perfil Sensorial Comparativo", 40, 50);
+
+  const canvas = document.getElementById("radarChart");
+  const imgData = canvas.toDataURL("image/png", 1.0);
+
+  // 🔥 CENTRADO + PROPORCIÓN CORRECTA (CLAVE PARA QUE NO SE VEA FEÍTO)
+  doc.addImage(imgData, "PNG", 110, 90, 375, 375);
+
+  // =========================
+  // FOOTER
+  // =========================
+  doc.setFontSize(8);
+  doc.setTextColor(160);
+  doc.text("Informe generado automáticamente · Uso clínico interno", 40, 820);
+
+  doc.save("SPM2_informe_clinico.pdf");
+}
+
+function generateInterpretation(){
+
+  const rows = document.querySelectorAll("#tableBody tr");
+
+  let totalDiff = 0;
+  let highDiff = 0;
+  let count = 0;
+
+  rows.forEach(r => {
+    const diff = parseInt(r.children[3]?.innerText || 0);
+    totalDiff += diff;
+    count++;
+
+    if(diff > 14) highDiff++;
+  });
+
+  const avg = totalDiff / count;
+
+  let text = "";
+
+  // =========================
+  // INTERPRETACIÓN GLOBAL
+  // =========================
+  if(avg <= 9){
+    text += "Perfil sensorial con alta concordancia entre autoevaluación e informante. ";
+  } else if(avg <= 14){
+    text += "Se observa discrepancia leve a moderada entre percepciones. ";
+  } else {
+    text += "Se evidencia discrepancia significativa entre autoevaluación e informante. ";
+  }
+
+  // =========================
+  // ALERTAS CLÍNICAS
+  // =========================
+  if(highDiff >= 10){
+    text += "Se recomienda profundizar en áreas con diferencias marcadas. ";
+  }
+
+  text += "La interpretación automática debe complementarse con juicio clínico profesional.";
+
+  return text;
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SPM-2 Adulto</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#f8f3f1;
+  color:#4b4453;
+}
+
+.wrapper{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:30px 20px;
+}
+
+.card{
+  width:100%;
+  max-width:850px;
+  background:#fffdfc;
+  border-radius:34px;
+  padding:50px;
+  box-shadow:
+    0 10px 30px rgba(171,150,177,0.10),
+    0 2px 10px rgba(0,0,0,0.03);
+  position:relative;
+  overflow:hidden;
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  width:320px;
+  height:320px;
+  background:#f4dfe6;
+  border-radius:50%;
+  top:-140px;
+  right:-120px;
+  opacity:.6;
+}
+
+.card::after{
+  content:"";
+  position:absolute;
+  width:240px;
+  height:240px;
+  background:#ddd6f3;
+  border-radius:50%;
+  bottom:-120px;
+  left:-80px;
+  opacity:.45;
+}
+
+.page{
+  display:none;
+  position:relative;
+  z-index:2;
+}
+
+.page.active{
+  display:block;
+}
+
+.logo{
+  font-size:13px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:#9a87a8;
+  margin-bottom:24px;
+}
+
+h1{
+  font-size:52px;
+  line-height:1.05;
+  margin-bottom:18px;
+  color:#5a4865;
+  font-weight:700;
+}
+
+.subtitle{
+  color:#6f6476;
+  line-height:1.8;
+  font-size:16px;
+  max-width:700px;
+
+  background:#faf5fb;
+  border-left:5px solid #c7a8d6;
+
+  padding:24px;
+  border-radius:18px;
+
+  margin-top:20px;
+}
+
+.section-title{
+  font-size:38px;
+  margin-bottom:30px;
+  color:#6d5677;
+  font-weight:700;
+}
+
+.info-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+}
+
+label{
+  display:block;
+  font-size:14px;
+  margin-bottom:8px;
+  color:#8a788e;
+  font-weight:600;
+}
+
+input[type="text"],
+input[type="date"],
+select{
+  width:100%;
+  border:none;
+  background:#f7f1f8;
+  padding:16px;
+  border-radius:18px;
+  font-size:15px;
+  color:#5f5467;
+  outline:none;
+}
+
+.question{
+  background:#fcf8fb;
+  border:1px solid #f0e5f2;
+  border-radius:24px;
+  padding:24px;
+  margin-bottom:24px;
+}
+
+.question p{
+  font-weight:600;
+  line-height:1.7;
+  margin-bottom:20px;
+  color:#56465e;
+  font-size:17px;
+}
+
+.options{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.options label{
+  background:white;
+  border:1px solid #eadfec;
+  border-radius:16px;
+  padding:12px 16px;
+  cursor:pointer;
+  transition:all .2s ease;
+  font-size:14px;
+}
+
+.options label:hover{
+  background:#f6eef8;
+  transform:translateY(-2px);
+}
+
+.buttons{
+  display:flex;
+  justify-content:space-between;
+  margin-top:40px;
+}
+
+button{
+  border:none;
+  background:#b18ac2;
+  color:white;
+  padding:16px 26px;
+  border-radius:18px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#9f75b2;
+}
+
+.progress{
+  width:100%;
+  height:10px;
+  background:#f0e7f3;
+  border-radius:999px;
+  margin-bottom:40px;
+  overflow:hidden;
+}
+
+.progress-bar{
+  height:100%;
+  background:linear-gradient(
+    90deg,
+    #d6b4df,
+    #b8c7f2
+  );
+}
+
+.final-message{
+  text-align:center;
+  padding:50px 0;
+}
+
+.final-message h2{
+  font-size:42px;
+  color:#6d5677;
+}
+
+.final-message p{
+  color:#7c7182;
+  line-height:1.8;
+}
+
+@media(max-width:768px){
+
+  .card{
+    padding:32px 24px;
+  }
+
+  .info-grid{
+    grid-template-columns:1fr;
+  }
+
+  h1{
+    font-size:38px;
+  }
+
+  .section-title{
+    font-size:30px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="card">
+
+<div class="logo">
+SPM-2 Adulto
+</div>
+
+<!-- PAGINA 1 -->
+
+<div class="page active" id="page1">
+
+<div class="progress">
+<div class="progress-bar" style="width:10%"></div>
+</div>
+
+<h1>
+Evaluación Sensorial
+</h1>
+
+<p class="subtitle">
+
+<b>Instrucciones:</b>
+
+<br><br>
+
+Por favor conteste estas preguntas en base a la conducta típica del individuo durante el mes pasado.
+
+<br><br>
+
+Seleccione solo la respuesta que mejor describa la frecuencia con la cual esta conducta ocurre, usando la siguiente escala de evaluación.
+
+<br><br>
+
+<b>Nunca:</b> La conducta nunca o casi nunca ocurre.
+
+<br><br>
+
+<b>Ocasionalmente:</b> La conducta ocurre a veces.
+
+<br><br>
+
+<b>Frecuentemente:</b> La conducta ocurre a menudo.
+
+<br><br>
+
+<b>Siempre:</b> La conducta ocurre siempre o casi siempre.
+
+<br><br>
+
+Algunas preguntas inquieren acerca de si este individuo se “angustia” en ciertas situaciones.
+
+<br><br>
+
+Angustia puede incluir expresiones verbales (gimiendo, llorando, gritando) o expresiones sin uso de palabras (apartándose, haciendo gestos, descartando alguna cosa, escapándose, haciendo gestos de dolor, azotando).
+
+</p>
+
+<button onclick="nextPage(2)">
+Comenzar evaluación
+</button>
+
+</div>
+
+<!-- DATOS -->
+
+<div class="page" id="page2">
+
+<div class="progress">
+<div class="progress-bar" style="width:20%"></div>
+</div>
+
+<h2 class="section-title">
+Datos personales
+</h2>
+
+<div class="info-grid">
+
+<div>
+<label>Fecha evaluación</label>
+<input type="text" id="fechaHoy" readonly>
+</div>
+
+<div>
+<label>Nombre completo</label>
+<input type="text" id="nombre">
+</div>
+
+
+<div>
+<label>Sexo</label>
+<select id="sexo">
+<option value="">Seleccionar</option>
+<option>Femenino</option>
+<option>Masculino</option>
+<option>Otro</option>
+</select>
+</div>
+
+<div>
+<label>Fecha de nacimiento</label>
+<input type="date" id="nacimiento" onchange="calcularEdad()">
+</div>
+
+<div>
+<label>Edad</label>
+<input type="text" id="edad" readonly>
+</div>
+
+<div>
+<label>ID Paciente</label>
+<input type="text" id="idPaciente">
+</div>
+
+</div>
+
+<div class="buttons">
+<button onclick="nextPage(1)">Volver</button>
+<button onclick="nextPage(3)">Continuar</button>
+</div>
+
+</div>
+
+<!-- BLOQUES -->
+
+<div class="page" id="page3">
+<div class="progress"><div class="progress-bar" style="width:30%"></div></div>
+<h2 class="section-title">Visión</h2>
+<div id="vision"></div>
+<div class="buttons">
+<button onclick="nextPage(2)">Volver</button>
+<button onclick="nextPage(4)">Continuar</button>
+</div>
+</div>
+
+<div class="page" id="page4">
+<div class="progress"><div class="progress-bar" style="width:40%"></div></div>
+<h2 class="section-title">Oído</h2>
+<div id="oido"></div>
+<div class="buttons">
+<button onclick="nextPage(3)">Volver</button>
+<button onclick="nextPage(5)">Continuar</button>
+</div>
+</div>
+
+<div class="page" id="page5">
+<div class="progress"><div class="progress-bar" style="width:50%"></div></div>
+<h2 class="section-title">Tacto</h2>
+<div id="tacto"></div>
+<div class="buttons">
+<button onclick="nextPage(4)">Volver</button>
+<button onclick="nextPage(6)">Continuar</button>
+</div>
+</div>
+
+<div class="page" id="page6">
+<div class="progress"><div class="progress-bar" style="width:60%"></div></div>
+<h2 class="section-title">Gusto y Olfato</h2>
+<div id="gusto"></div>
+<div class="buttons">
+<button onclick="nextPage(5)">Volver</button>
+<button onclick="nextPage(7)">Continuar</button>
+</div>
+</div>
+
+<div class="page" id="page7">
+<div class="progress"><div class="progress-bar" style="width:70%"></div></div>
+<h2 class="section-title">Conciencia del cuerpo</h2>
+<div id="cuerpo"></div>
+<div class="buttons">
+<button onclick="nextPage(6)">Volver</button>
+<button onclick="nextPage(8)">Continuar</button>
+</div>
+</div>
+
+<div class="page" id="page8">
+<div class="progress"><div class="progress-bar" style="width:80%"></div></div>
+<h2 class="section-title">Equilibrio y Movimiento</h2>
+<div id="equilibrio"></div>
+<div class="buttons">
+<button onclick="nextPage(7)">Volver</button>
+<button onclick="nextPage(9)">Continuar</button>
+</div>
+</div>
+
+<div class="page" id="page9">
+<div class="progress"><div class="progress-bar" style="width:90%"></div></div>
+<h2 class="section-title">Planificación e Ideas</h2>
+<div id="ideas"></div>
+<div class="buttons">
+<button onclick="nextPage(8)">Volver</button>
+<button onclick="nextPage(10)">Continuar</button>
+</div>
+</div>
+
+<div class="page" id="page10">
+<div class="progress"><div class="progress-bar" style="width:95%"></div></div>
+<h2 class="section-title">Participación Social</h2>
+<div id="social"></div>
+<div class="buttons">
+<button onclick="nextPage(9)">Volver</button>
+<button onclick="enviar()">Enviar evaluación</button>
+</div>
+</div>
+
+<!-- FINAL -->
+
+<div class="page" id="page11">
+
+<div class="progress">
+<div class="progress-bar" style="width:100%"></div>
+</div>
+
+<div class="final-message">
+
+<h2>
+Gracias 💜
+</h2>
+
+<p>
+La evaluación fue enviada correctamente.
+<br><br>
+Gracias por completar este proceso.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+const opciones = [
+{texto:"Nunca",valor:1},
+{texto:"Ocasionalmente",valor:2},
+{texto:"Frecuentemente",valor:3},
+{texto:"Siempre",valor:4}
+];
+
+function crearPreguntas(lista,id,inicio){
+
+const contenedor=document.getElementById(id);
+
+lista.forEach((pregunta,index)=>{
+
+const numero=inicio+index;
+
+let html=`
+<div class="question">
+<p>${numero}. ${pregunta}</p>
+<div class="options">
+`;
+
+opciones.forEach(op=>{
+
+html+=`
+<label>
+<input type="radio" name="q${numero}" value="${op.valor}">
+${op.texto}
+</label>
+`;
+
+});
+
+html+=`
+</div>
+</div>
+`;
+
+contenedor.innerHTML+=html;
+
+});
+
+}
+
+crearPreguntas([
+"Se fastidia con la luz brillante.",
+"Se distrae con cosas que están a la vista cerca de él/ella, como objetos en la pared o gente moviéndose alrededor.",
+"Tiene dificultad para entender diagramas.",
+"Tiene dificultad para seguir objetos que se mueven con la vista.",
+"Tiene dificultad para entender relatos que estén en forma visual como las revistas de historietas o las novelas gráficas.",
+"Se fastidia cuando el alumbrado que generalmente hay en un ambiente familiar cambia.",
+"Pierde su lugar cuando mueve la vista de un sitio a otro, por ejemplo leyendo desde una línea de texto hasta la siguiente.",
+"Se abruma o se distrae en las tiendas por todas las cosas que se ven en las vitrinas.",
+"No nota los letreros de las calles o las señales de tránsito cuando está en un sitio nuevo.",
+"Se angustia o se pone incómodo/a al mirar a objetos que se mueven rápidamente o a imágenes que parpadean."
+],"vision",1);
+
+crearPreguntas([
+"Se fastidia tanto con los sonidos fuertes, como el de una aspiradora, que tiene que irse del sitio o hacer callar el sonido de algún modo.",
+"No se fastidia con los sonidos que los demás no notan.",
+"Se distrae fácilmente con ruidos sutiles en el ambiente como el ruido del aire acondicionado o del refrigerador.",
+"Necesita estar en un lugar muy silencioso para poder hacer cualquiera de sus tareas.",
+"Tiene dificultad para determinar de donde provienen los sonidos o las voces.",
+"Oye cosas que otras personas no oyen.",
+"Se interesa en sonidos a los que la mayoría de la gente no les presta atención.",
+"Evita los lugares donde hay música o ruido fuerte.",
+"Tiene dificultad para enfocarse en una película cuando hay sonidos como gente abriendo envases de comida cerca de él/ella.",
+"Se fastidia con los sonidos agudos como los silbatos o los aparatos para hacer bulla en las fiestas."
+],"oido",11);
+
+
+crearPreguntas([
+"Se disgusta cuando la gente está muy cerca de él/ella.",
+"Reacciona a pequeños cortes o golpes quejándose de intenso dolor.",
+"Reacciona fuertemente a toques leves o inesperados.",
+"No se da cuenta cuando la ropa se le ha enrollado en el cuerpo.",
+"Tiene dificultad para encontrar cosas en un bolsillo, una bolsa, o una mochila sin mirar.",
+"No se da cuenta cuando alguien le da un golpecito para llamarle la atención.",
+"Usa ropas gruesas o de varias capas cuando el clima está caluroso.",
+"Frota objetos repetidamente con las manos o las puntas de los dedos.",
+"Disfruta de la sensación de frazadas pesadas o capas de ropa.",
+"Se disgusta con la sensación de ciertas ropas."
+],"tacto",21);
+
+crearPreguntas([
+"Se fastidia con olores que no les molestan a los demás.",
+"Evita probar comidas nuevas.",
+"No gusta comer en restaurantes porque los olores y sabores son diferentes.",
+"Evita las comidas que tengan un sabor o un olor fuerte.",
+"Nota fragancias u olores que otros no notan.",
+"Evita estar con grupos de gente en espacios cerrados, como en los ascensores o en habitaciones atestadas, a causa del olor.",
+"Se fastidia con el sabor de ciertas comidas.",
+"Tiene arcadas a causa de los olores de la comida.",
+"Huele los objetos nuevos o las cosas nuevas antes de usarlos.",
+"Se fastidia con el olor de ciertas comidas."
+],"gusto",31);
+
+crearPreguntas([
+"Usa demasiada fuerza para ciertas cosas, por ejemplo tira las puertas o presiona el teclado muy fuerte.",
+"Tiende a derramar o derribar las cosas que lleva en un azafate.",
+"Maneja los recipientes tan bruscamente o tan fuerte que se abollan, se rompen, o se derraman.",
+"Vuelca las cosas por accidente.",
+"Empuja, pega, o abraza tan fuerte que los demás se quejan.",
+"Tira la pelota con demasiada o con muy poca fuerza para embocarla.",
+"Agarra las cosas de un modo tan suelto que se le caen de la mano.",
+"Camina haciendo ruido, pisando fuerte o arrastrando los pies.",
+"Abre las puertas con tanta fuerza que la puerta golpea la pared o golpea a los demás.",
+"Rompe las cosas al presionarlas, jalarlas, o empujarlas demasiado fuerte."
+],"cuerpo",41);
+
+crearPreguntas([
+"Evita caminar sobre superficies desiguales que requieren equilibrio como la tierra o el pasto.",
+"No se sujeta cuando se está cayendo.",
+"Evita sentarse en asientos que no tienen respaldo.",
+"Pierde el equilibrio cuando se agacha.",
+"Se desploma, se inclina, o necesita algo en que apoyarse cuando está sentado/a.",
+"Usa las paredes o los muebles para mantener el equilibrio cuando camina.",
+"Se disgusta al entrar o desplazarse dentro de una habitación oscura o mal alumbrada.",
+"Se disgusta al echar su cabeza hacia atrás, como cuando mira algo que esté encima de él/ella o cuando se enjuaga el cabello.",
+"Se disgusta al subir en ascensores o en escaleras mecánicas debido al movimiento.",
+"Se siente incómodo/a en escaleras o escaleras de mano."
+],"equilibrio",51);
+
+crearPreguntas([
+"Tiene problemas imitando acciones que se le demuestran como un nuevo paso de baile o el uso de una herramienta nueva.",
+"Tiene problemas siguiendo las instrucciones de un diagrama para armar algo.",
+"Necesita más práctica que los demás para adquirir una habilidad nueva.",
+"Prefiere repetir actividades una y otra vez de la misma forma en vez de cambiar algo en la actividad o cambiar a una nueva actividad.",
+"Tiene dificultad para planear como cargar varias cosas al mismo tiempo.",
+"Tiene problemas para generar ideas durante juegos como charadas.",
+"Tiene problemas para completar los pasos de las rutinas familiares en el orden correcto.",
+"Tiene problemas para generar ideas para nuevas actividades.",
+"Tiene dificultad para calcular una ruta hacia un lugar nuevo.",
+"Toma más tiempo que los demás en completar las tareas necesarias."
+],"ideas",61);
+
+crearPreguntas([
+"Se lleva bien con los demás.",
+"Busca actividades en la comunidad o en el vecindario.",
+"Tiene dificultad en hacer contacto visual con la gente cuando les habla.",
+"Trabaja bien como parte de un equipo.",
+"Muestra atención hacia los demás.",
+"Disfruta estar con amigos.",
+"Hace la parte que le corresponde de las tareas.",
+"Disfruta participando en reuniones familiares.",
+"Se une a las actividades de otros sin alterar lo que está transcurriendo.",
+"Participa apropiadamente en conversaciones."
+],"social",71);
+
+
+function nextPage(page){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
+document.getElementById(`page${page}`).classList.add("active");
+
+window.scrollTo({
+top:0,
+behavior:"smooth"
+});
+
+}
+
+function calcularEdad(){
+
+const nacimiento=document.getElementById("nacimiento").value;
+
+if(!nacimiento) return;
+
+const hoy=new Date();
+const fechaNac=new Date(nacimiento);
+
+let edad=hoy.getFullYear()-fechaNac.getFullYear();
+
+const mes=hoy.getMonth()-fechaNac.getMonth();
+
+if(mes<0||(mes===0&&hoy.getDate()<fechaNac.getDate())){
+edad--;
+}
+
+document.getElementById("edad").value=edad+" años";
+
+}
+
+function fechaActual(){
+
+const hoy=new Date();
+
+document.getElementById("fechaHoy").value=
+hoy.toLocaleDateString("es-CL");
+
+}
+
+fechaActual();
+
+async function enviar(){
+
+  const respuestas = {};
+
+const tipoFormulario = "Informante";
+
+const preguntasNormales = [
+  73,
+  80
+];
+
+document
+  .querySelectorAll("input[type='radio']:checked")
+  .forEach(r => {
+
+    const numeroPregunta = parseInt(
+      r.name.replace("q","")
+    );
+
+    const respuestaUsuario = parseInt(r.value);
+
+    let valor;
+
+    // estas preguntas quedan normales
+    if(
+      preguntasNormales.includes(numeroPregunta)
+    ){
+
+      valor = respuestaUsuario;
+
+
+
+    }
+
+    // todas las demás se invierten
+    else{
+
+      valor = 5 - respuestaUsuario;
+
+    }
+
+    respuestas[r.name] = valor;
+
+  });
+
+
+
+ const datos = {
+
+ idPaciente:
+    document.getElementById("idPaciente").value,
+
+  tipoFormulario,
+
+
+  nombre:
+    document.getElementById("nombre").value,
+
+  sexo:
+    document.getElementById("sexo").value,
+
+  fechaNacimiento:
+    document.getElementById("nacimiento").value,
+
+  edad:
+    document.getElementById("edad").value,
+
+  respuestas
+
+};
+
+try{
+
+  const response = await fetch(
+    "https://script.google.com/macros/s/AKfycby9dV_E4lxsVLXx3IYb2ilHmdOYZqbO3UYTv0YDD8UkBZYX39JOiAVk0vp4wuWgYyXVPA/exec",
+    {
+      method:"POST",
+      mode:"no-cors",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify(datos)
+    }
+  );
+
+  console.log(response);
+
+  nextPage(11);
+
+}catch(error){
+
+  alert("Error enviando formulario");
+
+  console.error(error);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
